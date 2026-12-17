@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from "react"
-import { createChangelogDraft } from "../action"
+import { createChangelogDraft } from "../actions"
 
 export function CreateChangelogForm() {
     const [status, setStatus] = useState<string>('')
