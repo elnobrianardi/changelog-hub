@@ -44,7 +44,7 @@ export async function createChangelogDraft(formData: FormData) {
   if(!workspace) {
     return {
       success: false,
-      message: "You don't have workspace yet! Create it at /workspaes"
+      message: "You don't have a workspace yet! Create it at /workspaces"
     }
   }
 

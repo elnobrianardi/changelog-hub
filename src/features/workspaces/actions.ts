@@ -41,7 +41,7 @@ export async function createWorkspace(formData: FormData) {
 
     if (error) {
         if (error.code === '23505') {
-          return { error: 'Slug ini sudah dipakai, coba slug lain.' };
+          return { error: 'This slug is already taken, please try another one.' };
         }
         return { error: error.message };
       }
