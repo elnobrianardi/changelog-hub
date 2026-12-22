@@ -2,12 +2,16 @@ interface ChangelogArticleProps {
   title: string;
   content: string;
   createdAt: string;
+  tldr?: string;
 }
+
+import { TldrBox } from "@/components/seo/TldrBox"
 
 export function ChangelogArticle({
   title,
   content,
   createdAt,
+  tldr
 }: ChangelogArticleProps) {
   return (
     <article>
@@ -21,6 +25,7 @@ export function ChangelogArticle({
           })}
         </time>
       </header>
+      {tldr && <TldrBox summary={tldr} />}
       <div className="whitespace-pre-wrap leading-relaxed text-gray-800">
         {content}
       </div>
