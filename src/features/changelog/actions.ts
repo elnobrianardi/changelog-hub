@@ -1,5 +1,6 @@
 'use server';
 
+import { generateEmbedding } from '@/lib/embedding';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { success, z } from 'zod';
@@ -48,10 +49,25 @@ export async function createChangelogDraft(formData: FormData) {
     }
   }
 
+  // Generate vector embedding before insert to supabase
+  let embedding: number[]
+  try {
+    const textToEmbed = `${parsed.data.title}.${parsed.data.content}`
+    embedding = await generateEmbedding(textToEmbed)
+  } catch (err) {
+    console.error('Embedding error:', err)
+    return {
+      success: false,
+      message: "Failed to generate AI Embedding. Please try again"
+    }
+  }
+
   const {error} = await supabase.from('changelogs').insert({
     workspace_id: workspace.id,
+    user_id: user.id,
     title: parsed.data.title,
     content: parsed.data.content,
+    embedding
   })
 
   if (error) {

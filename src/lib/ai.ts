@@ -8,3 +8,7 @@ const sumopod = createOpenAICompatible({
 })
 
 export const aiModel = sumopod(process.env.AI_MODEL! || "deepseek-flash")
+
+export const embeddingModel = sumopod.embeddingModel(
+    process.env.AI_EMBEDDING_MODEL || "text-embedding-3-small"
+)
