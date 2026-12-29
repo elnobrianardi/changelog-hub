@@ -4,6 +4,7 @@ import z from "zod";
 import { aiModel } from "@/lib/ai";
 import { generateEmbedding } from "@/lib/embedding";
 import { createClient } from "@/lib/supabase/server";
+import { checkAiRateLimit } from "@/lib/ratelimit";
 
 const askSchema = z.object({
   question: z
@@ -14,6 +15,14 @@ const askSchema = z.object({
 
 export async function POST(req: Request) {
   try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    const rateLimited = await checkAiRateLimit(req, user?.id);
+    if (rateLimited) return rateLimited;
+
     const body = await req.json();
     const parsed = askSchema.safeParse(body);
 
@@ -31,7 +40,6 @@ export async function POST(req: Request) {
     const queryEmbedding = await generateEmbedding(parsed.data.question);
 
     // 2. Find most similar changelog in supabase (pgvector)
-    const supabase = await createClient();
     const { data: matches, error } = await supabase.rpc("match_changelogs", {
       query_embedding: queryEmbedding,
       match_threshold: 0.3,

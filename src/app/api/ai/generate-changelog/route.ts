@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server"
 import { generateText, Output } from "ai"
 import { z } from "zod"
 import { aiModel } from "@/lib/ai"
+import { createClient } from "@/lib/supabase/server"
+import { checkAiRateLimit } from "@/lib/ratelimit"
 
 const requestSchema = z.object({
     commits: z.string().min(5, "Commit notes are too short")
@@ -21,6 +23,14 @@ const changelogSchema = z.object({
 
 export async function POST(req: NextRequest) {
     try {
+        const supabase = await createClient()
+        const {
+            data: { user },
+        } = await supabase.auth.getUser()
+
+        const rateLimited = await checkAiRateLimit(req, user?.id)
+        if (rateLimited) return rateLimited
+
         const body = await req.json()
         const parsed = requestSchema.safeParse(body)
         
